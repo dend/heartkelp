@@ -74,6 +74,12 @@ pollster = "0.4"
 
 [package.metadata.deb]
 maintainer = "Den"
+# Without this the whole README becomes the package description.
+extended-description = """\
+A screen recorder that captures your Wayland desktop and saves it as a GIF, \
+MP4, WebM or animated WebP. Record specific screen regions or your full \
+display, then trim, crop and blur the recording or put it on a background \
+before saving."""
 depends = "libpipewire-0.3-0, xdg-desktop-portal, libxkbcommon0"
 # MP4 and WebM export use the system's encoder; GIF and WebP are built in.
 recommends = "ffmpeg"
