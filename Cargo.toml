@@ -1,0 +1,99 @@
+[package]
+name = "heartkelp"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+license = "AGPL-3.0-or-later"
+description = "Wayland screen recorder that exports GIF, MP4, WebM and WebP"
+homepage = "https://github.com/dend/heartkelp"
+repository = "https://github.com/dend/heartkelp"
+readme = "README.md"
+
+# Capture moves a lot of pixels per second (row copies, delta + LZ4, preview
+# scaling). Unoptimized builds cannot keep up, so keep light optimization on
+# for our code and full optimization for dependencies even in dev builds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+
+[lints.clippy]
+# The pixel loops are written with `chunks_exact` on purpose: that is the
+# form that was benchmarked, and it vectorises.
+chunks_exact_to_as_chunks = "allow"
+# Thread entry points take their channels and shared state as arguments.
+too_many_arguments = "allow"
+
+[dependencies]
+# --- Windowing: raw Wayland, software rendered ---------------------------
+# No GPU context on purpose. Everything is drawn on the CPU into wl_shm
+# buffers, which composite with real alpha on every stack (rounded corners,
+# shadows, see-through overlays) and can never block inside a GL swap.
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["calloop"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+# libxkbcommon is dlopen'ed at runtime, so no -dev package is needed to build.
+xkbcommon-dl = "0.4"
+
+# --- Drawing --------------------------------------------------------------
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+skrifa = "0.50"
+harfrust = "0.16"
+ab_glyph_rasterizer = "0.1"
+
+# --- Capture --------------------------------------------------------------
+pipewire = "0.9"
+# async-std backend, not tokio: zbus features are unified across the crate
+# graph and its async-io reactor works from any thread.
+ashpd = { version = "0.12", default-features = false, features = ["async-std"] }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+lz4_flex = { version = "0.14", default-features = false, features = ["std"] }
+
+# --- Export ---------------------------------------------------------------
+gifski = { version = "1.34", default-features = false, features = ["gifsicle"] }
+rgb = "0.8"
+imgref = "1"
+# WebP: animated export, and decoding the bundled backgrounds. Builds
+# libwebp from bundled source; no system package.
+libwebp-sys = "0.14"
+# SIMD image scaling (previews, thumbnails, scaled exports).
+fast_image_resize = { version = "6.2", default-features = false, features = ["std", "only_u8x4"] }
+
+# --- Misc -----------------------------------------------------------------
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+dirs = "6"
+libc = "0.2"
+pollster = "0.4"
+
+[package.metadata.deb]
+maintainer = "Den"
+depends = "libpipewire-0.3-0, xdg-desktop-portal, libxkbcommon0"
+# MP4 and WebM export use the system's encoder; GIF and WebP are built in.
+recommends = "ffmpeg"
+section = "utils"
+priority = "optional"
+assets = [
+    ["target/release/heartkelp", "usr/bin/", "755"],
+    ["assets/heartkelp.desktop", "usr/share/applications/", "644"],
+    ["assets/icon/hicolor/16x16/apps/heartkelp.png", "usr/share/icons/hicolor/16x16/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/24x24/apps/heartkelp.png", "usr/share/icons/hicolor/24x24/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/32x32/apps/heartkelp.png", "usr/share/icons/hicolor/32x32/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/48x48/apps/heartkelp.png", "usr/share/icons/hicolor/48x48/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/64x64/apps/heartkelp.png", "usr/share/icons/hicolor/64x64/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/128x128/apps/heartkelp.png", "usr/share/icons/hicolor/128x128/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/256x256/apps/heartkelp.png", "usr/share/icons/hicolor/256x256/apps/heartkelp.png", "644"],
+    ["assets/icon/hicolor/512x512/apps/heartkelp.png", "usr/share/icons/hicolor/512x512/apps/heartkelp.png", "644"],
+    ["README.md", "usr/share/doc/heartkelp/README.md", "644"],
+    ["assets/heartkelp.metainfo.xml", "usr/share/metainfo/", "644"],
+]
+
+[dev-dependencies]
+# Encodes the UI gallery and capture probes to PNG for visual checks.
+png = "0.18"

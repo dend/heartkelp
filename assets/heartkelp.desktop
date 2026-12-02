@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Heartkelp
+Comment=Record your screen as a GIF or a video
+Exec=heartkelp
+Icon=heartkelp
+Terminal=false
+Type=Application
+Categories=Utility;Graphics;AudioVideo;Video;
+Keywords=screen;record;gif;mp4;webm;webp;video;capture;wayland;screencast;blur;
+StartupWMClass=Heartkelp

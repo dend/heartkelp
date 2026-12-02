@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.den.heartkelp</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+
+  <name>Heartkelp</name>
+  <summary>Record your screen as a GIF or a video</summary>
+
+  <description>
+    <p>A screen recorder that captures your Wayland desktop and saves it as a GIF, MP4, WebM or animated WebP.</p>
+    <ul>
+      <li>Record specific screen regions or your full display</li>
+      <li>Trim, crop and blur recordings before saving</li>
+      <li>Put a recording on a gradient or a 3D background</li>
+      <li>GIF and WebP export built in, MP4 and WebM through ffmpeg</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">heartkelp.desktop</launchable>
+
+  <url type="homepage">https://github.com/dend/heartkelp</url>
+  <url type="bugtracker">https://github.com/dend/heartkelp/issues</url>
+  <url type="vcs-browser">https://github.com/dend/heartkelp</url>
+
+  <developer id="dev.den">
+    <name>Den</name>
+  </developer>
+
+  <content_rating type="oars-1.1" />
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+</component>
